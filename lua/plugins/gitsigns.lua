@@ -11,6 +11,8 @@ return {
       })
 
       local gs = require("gitsigns")
+      local ipynb_diff = require("config.ipynb_diff")
+      ipynb_diff.setup_autocmds()
 
       -- ── Make hunk actions work from either pane of a diff ────────────────
       -- gitsigns only attaches to the real file buffer, so hunk nav/reset are
@@ -18,7 +20,8 @@ return {
       -- These helpers route the action to the paired working pane.
 
       local function is_base_buf(buf)
-        return vim.api.nvim_buf_get_name(buf):match("^gitsigns://") ~= nil
+        local name = vim.api.nvim_buf_get_name(buf)
+        return name:match("^gitsigns://") ~= nil or name:match("^pyo%-diff://") ~= nil
       end
 
       -- The working (RHS) window paired with a base pane: the other diff-mode
@@ -80,22 +83,44 @@ return {
       end
 
       local function nav(direction)
-        return diff_aware(
+        local wrapped = diff_aware(
           function(cb) gs.nav_hunk(direction, nil, cb) end,
           function(work, base)
             -- mirror the navigated position back into the base pane
             if vim.api.nvim_win_is_valid(base) then align_cursor(work, base) end
           end
         )
+        return function()
+          if ipynb_diff.nav_hunk(direction, vim.api.nvim_get_current_win()) then
+            return
+          end
+          wrapped()
+        end
       end
 
-      local reset_hunk = diff_aware(function(cb) gs.reset_hunk(nil, nil, cb) end)
+      local gs_reset_hunk = diff_aware(function(cb) gs.reset_hunk(nil, nil, cb) end)
+      local function reset_hunk()
+        if ipynb_diff.reset_hunk(vim.api.nvim_get_current_win()) then
+          return
+        end
+        gs_reset_hunk()
+      end
 
-      vim.keymap.set("n", "<leader>gp", gs.preview_hunk,                     { desc = "Git preview hunk" })
+      local function preview_hunk()
+        if ipynb_diff.preview_hunk(vim.api.nvim_get_current_win()) then
+          return
+        end
+        gs.preview_hunk()
+      end
+
+      vim.keymap.set("n", "<leader>gp", preview_hunk,                        { desc = "Git preview hunk" })
       vim.keymap.set("n", "<leader>gb", gs.toggle_current_line_blame,        { desc = "Git blame toggle" })
       vim.keymap.set("n", "<leader>gr", reset_hunk,                          { desc = "Reset hunk" })
       vim.keymap.set("n", "<leader>gd", function()
         local origin = vim.api.nvim_get_current_win()
+        if ipynb_diff.open_diff(origin) then
+          return
+        end
         gs.diffthis()
         -- diffthis reads the base from git asynchronously, then opens it in a
         -- new window paired with `origin` (both put into diff mode). Focus that

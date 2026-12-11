@@ -98,7 +98,11 @@ vim.api.nvim_create_user_command("Gd", function(opts)
     return
   end
 
-  vim.cmd("edit " .. target_file)
+  vim.cmd("edit " .. vim.fn.fnameescape(target_file))
+
+  if require("config.ipynb_diff").open_diff(vim.api.nvim_get_current_win()) then
+    return
+  end
 
   local gs = require("gitsigns")
   gs.attach(vim.api.nvim_get_current_buf())
