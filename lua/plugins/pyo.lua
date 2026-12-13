@@ -27,6 +27,7 @@ return {
         ja         = "Ja",
         jview      = "Jview",
         jsl        = "Jsl",
+        jsi        = "Jsi",
         jf         = "Jf",
       }) do
         vim.cmd(string.format(

@@ -177,7 +177,15 @@ return {
         watch_for_changes = true,
         columns     = { "icon" },
         win_options = { signcolumn = "yes:2" },
-        view_options = { show_hidden = false },
+        view_options = {
+          show_hidden = false,
+          is_hidden_file = function(name, _bufnr)
+            if name == ".gitignore" or name == ".munchkin" or name == ".agents" then
+              return false
+            end
+            return vim.startswith(name, ".")
+          end,
+        },
         keymaps = {
           ["g?"] = "actions.show_help",
           ["q"]  = "actions.close",
