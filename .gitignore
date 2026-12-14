@@ -1,2 +1,4 @@
 plugin/
 local/pyo.nvim/
+local/
+.nvimlog

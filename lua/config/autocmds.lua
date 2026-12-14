@@ -1,15 +1,25 @@
 -- ── Window focus: line-number dimming + insert-mode escape ───────────────────
 
+local function is_normal_code_win(win)
+  win = win or vim.api.nvim_get_current_win()
+  if vim.api.nvim_win_get_config(win).relative ~= "" then return false end
+  local buf = vim.api.nvim_win_get_buf(win)
+  return vim.bo[buf].buftype == "" and vim.bo[buf].filetype ~= "oil"
+end
+
 vim.api.nvim_create_autocmd("WinLeave", {
   callback = function()
-    if vim.api.nvim_get_mode().mode == "i" then
+    if vim.bo.buftype ~= "terminal" and vim.api.nvim_get_mode().mode == "i" then
       vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
     end
-    vim.wo.winhighlight = "LineNr:InactiveLineNr,LineNrAbove:InactiveLineNr,LineNrBelow:InactiveLineNr"
+    if is_normal_code_win() then
+      vim.wo.winhighlight = "LineNr:InactiveLineNr,LineNrAbove:InactiveLineNr,LineNrBelow:InactiveLineNr"
+    end
   end,
 })
 
 local function restore_line_nr_highlights()
+  if not is_normal_code_win() then return end
   vim.wo.relativenumber = true
   vim.wo.cursorline     = false
   vim.wo.winhighlight   = "LineNr:LineNr,LineNrAbove:LineNrAbove,LineNrBelow:LineNrBelow"

@@ -37,7 +37,7 @@ vim.keymap.set({ "n", "v" }, "c",          '"pc',  { noremap = true })
 vim.keymap.set({ "n", "v" }, "C",          '"pC',  { noremap = true })
 vim.keymap.set({ "n", "v" }, "<leader>p",  '"pp',  { noremap = true, desc = "Paste from deletion register" })
 
-vim.keymap.set("v", "<leader>r", ":!tac<CR>gv", { desc = "Mirror Lines" })
+vim.keymap.set("v", "<leader>r", ":g/^/m'<-1<CR>gv", { silent = true, desc = "Mirror Lines" })
 vim.keymap.set("n", "<leader>n", ":noh<CR>",     { silent = true })
 
 -- ── Window navigation (wrapping) ──────────────────────────────────────────────
@@ -211,6 +211,7 @@ do
   local pending_count = ""
   local pending_g     = false
 
+  local motion_modes = { n = true, v = true, V = true, ["\22"] = true }
   local simple_motions = {
     h=true, j=true, k=true, l=true,
     w=true, b=true, e=true,
@@ -219,6 +220,11 @@ do
   }
 
   vim.on_key(function(key)
+    if not motion_modes[vim.api.nvim_get_mode().mode] then
+      pending_count = ""
+      pending_g     = false
+      return
+    end
     if key == "" or key:sub(1, 1) == "<" then return end
 
     if key:match("^%d$") then
@@ -245,10 +251,7 @@ do
     if key == "g" then pending_g = true; return end
 
     if simple_motions[key] then
-      local store_key = key
-      if key == "j" then store_key = "k" end
-      if key == "k" then store_key = "j" end
-      _G.last_motion = (pending_count ~= "" and pending_count or "") .. store_key
+      _G.last_motion = (pending_count ~= "" and pending_count or "") .. key
       pending_count  = ""
       return
     end
@@ -259,7 +262,7 @@ end
 
 local function repeat_last_motion()
   if _G.last_motion then
-    vim.cmd("normal " .. _G.last_motion)
+    vim.cmd("normal! " .. _G.last_motion)
   else
     vim.notify("No last motion yet", vim.log.levels.INFO)
   end
@@ -267,15 +270,3 @@ end
 
 vim.keymap.set("n", "\\", repeat_last_motion, { noremap = true, silent = true, desc = "Repeat last motion" })
 vim.keymap.set("v", "\\", repeat_last_motion, { noremap = true, silent = true, desc = "Repeat last motion" })
-
--- ── ; / , character search repeat ────────────────────────────────────────────
-
-vim.keymap.set("n", ";", function()
-  if not last_char then return end -- luacheck: ignore
-  vim.fn.search("\\V" .. vim.fn.escape(last_char, "\\"), (last_dir == 1) and "W" or "bW") -- luacheck: ignore
-end, { noremap = true, silent = true })
-
-vim.keymap.set("n", ",", function()
-  if not last_char then return end -- luacheck: ignore
-  vim.fn.search("\\V" .. vim.fn.escape(last_char, "\\"), (last_dir == 1) and "bW" or "W") -- luacheck: ignore
-end, { noremap = true, silent = true })

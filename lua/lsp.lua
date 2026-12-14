@@ -94,7 +94,7 @@ vim.lsp.config("*", {
 })
 
 vim.lsp.config("slang-server", {
-  cmd = { "/home/nolan/.local/share/nvim/slang-server/build/bin/slang-server" },
+  cmd = { vim.fn.stdpath("data") .. "/slang-server/build/bin/slang-server" },
   root_markers = { ".git", ".slang" },
   filetypes = {
     "systemverilog",
@@ -139,7 +139,7 @@ vim.lsp.config("asm-lsp", {
 
 
 vim.lsp.config("rust-analyzer", {
-  cmd = { "/Users/nolan/.cargo/bin/rust-analyzer" },
+  cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
   filetypes = { "rust" },
   root_markers = { "Cargo.toml", "Cargo.lock", ".git" },
   capabilities = capabilities,
