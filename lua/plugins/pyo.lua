@@ -7,6 +7,9 @@ return {
       cache = true,
       auto_start = "on_open",
       dirty_on_execute = false,
+      latex = {
+        inline_default_scale = 0.75,
+      },
       keymaps = {
         toggle_view = "<leader>mr",
       },
