@@ -1,29 +1,32 @@
 return {
   {
-    "savq/melange-nvim",
+    dir      = "/Users/nolan/projects/verdigris-nvim",
+    name     = "verdigris",
     lazy     = false,
     priority = 1000,
     config = function()
-      vim.cmd.colorscheme("melange")
+      vim.cmd.colorscheme("verdigris")
 
       vim.api.nvim_set_hl(0, "FlashLabel",   { fg = "#ff0000", bg = "NONE", bold = false })
       vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#ff0000", bg = "NONE", bold = false })
 
-      vim.api.nvim_set_hl(0, "StatusLine",      { fg = "#5a7a6a", bg = "NONE", bold = true })
-      vim.api.nvim_set_hl(0, "StatusLineNC",     { fg = "#333333", bg = "NONE" })
-      vim.api.nvim_set_hl(0, "StatusLineTerm",   { fg = "#5a7a6a", bg = "NONE", bold = true })
-      vim.api.nvim_set_hl(0, "StatusLineTermNC", { fg = "#333333", bg = "NONE" })
+      -- Re-derived from the verdigris palette: ui/sel for statusline, c.magenta
+      -- for the old purples, c.cyan for the old cyan.
+      vim.api.nvim_set_hl(0, "StatusLine",      { fg = "#5E8378", bg = "NONE", bold = true })
+      vim.api.nvim_set_hl(0, "StatusLineNC",     { fg = "#2B433C", bg = "NONE" })
+      vim.api.nvim_set_hl(0, "StatusLineTerm",   { fg = "#5E8378", bg = "NONE", bold = true })
+      vim.api.nvim_set_hl(0, "StatusLineTermNC", { fg = "#2B433C", bg = "NONE" })
 
-      vim.api.nvim_set_hl(0, "MsgArea", { fg = "#997db1" })
-      vim.api.nvim_set_hl(0, "ModeMsg", { fg = "#997db1" })
-      vim.api.nvim_set_hl(0, "CmdLine", { fg = "#997db1" })
+      vim.api.nvim_set_hl(0, "MsgArea", { fg = "#B380B0" })
+      vim.api.nvim_set_hl(0, "ModeMsg", { fg = "#B380B0" })
+      vim.api.nvim_set_hl(0, "CmdLine", { fg = "#B380B0" })
 
-      vim.api.nvim_set_hl(0, "LineNr",      { fg = "#88b0b0" })
-      vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#997db1" })
-      vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#997db1" })
+      vim.api.nvim_set_hl(0, "LineNr",      { fg = "#6DAAB0" })
+      vim.api.nvim_set_hl(0, "LineNrAbove", { fg = "#B380B0" })
+      vim.api.nvim_set_hl(0, "LineNrBelow", { fg = "#B380B0" })
 
-      vim.api.nvim_set_hl(0, "ActiveLineNr",   { fg = "#997db1", bold = true })
-      vim.api.nvim_set_hl(0, "InactiveLineNr", { fg = "#444444" })
+      vim.api.nvim_set_hl(0, "ActiveLineNr",   { fg = "#B380B0", bold = true })
+      vim.api.nvim_set_hl(0, "InactiveLineNr", { fg = "#405951" })
     end,
   },
 }
